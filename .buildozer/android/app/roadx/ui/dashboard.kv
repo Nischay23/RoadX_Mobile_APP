@@ -1,0 +1,27 @@
+
+<Dashboard>:
+    orientation: 'vertical'
+    padding: '20dp'
+    spacing: '10dp'
+
+    Label:
+        text: "RoadX Motors Dashboard"
+        font_size: '24sp'
+        size_hint_y: None # Don't stretch vertically
+        height: '40dp'   # Give it a fixed height
+
+    # This label's text will be updated by our Python code
+    Label:
+        id: speed_label # An ID to reference it in Python
+        text: 'Speed: 0 km/h'
+        font_size: '20sp'
+
+    Label:
+        id: battery_label # Another ID
+        text: 'Battery: 100%'
+        font_size: '20sp'
+
+    Label:
+        id: status_label # And another ID
+        text: 'Status: Engine Off'
+        font_size: '20sp'

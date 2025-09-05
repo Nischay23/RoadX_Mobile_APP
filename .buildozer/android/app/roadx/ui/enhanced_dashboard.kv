@@ -1,0 +1,400 @@
+#:kivy 2.0
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<DashboardController>:
+    orientation: 'vertical'
+    padding: '10dp'
+    spacing: '10dp'
+    canvas.before:
+        Color:
+            rgba: get_color_from_hex('#1a1a1a')
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    # Header
+    BoxLayout:
+        size_hint_y: None
+        height: '60dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        Label:
+            text: "RoadX EV Control"
+            font_size: '24sp'
+            color: get_color_from_hex('#ffffff')
+            bold: True
+            
+            Label:
+                text: root.format_time() if hasattr(root, 'format_time') else ''
+                font_size: '14sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_x: None
+                width: '80dp'
+                
+            # Connectivity Status
+            BoxLayout:
+                size_hint_x: None
+                width: '120dp'
+                spacing: '5dp'
+                
+                Label:
+                    text: "📶" if root.signal_strength > 60 else "📱" if root.signal_strength > 30 else "📵"
+                    font_size: '16sp'
+                    size_hint_x: None
+                    width: '25dp'
+                    
+                Label:
+                    text: f"{root.connection_type}"
+                    font_size: '12sp'
+                    color: get_color_from_hex('#4CAF50') if root.wifi_connected or root.bluetooth_connected else get_color_from_hex('#cccccc')
+                    size_hint_x: None
+                    width: '60dp'    # Status Cards Row
+    BoxLayout:
+        size_hint_y: None
+        height: '140dp'
+        spacing: '10dp'
+        
+        # Speed Card
+        BoxLayout:
+            orientation: 'vertical'
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex('#2d2d2d')
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [15,]
+                # Speed indicator circle
+                Color:
+                    rgba: get_color_from_hex('#4CAF50') if root.current_speed < 60 else get_color_from_hex('#FF9800') if root.current_speed < 80 else get_color_from_hex('#F44336')
+                Line:
+                    circle: (self.center_x, self.center_y + 10, min(self.width, self.height) * 0.3)
+                    width: 3
+            
+            Label:
+                text: "Speed"
+                font_size: '16sp'
+                color: get_color_from_hex('#ffffff')
+                size_hint_y: None
+                height: '25dp'
+                bold: True
+                
+            Label:
+                text: f"{root.current_speed:.1f}"
+                font_size: '32sp'
+                color: get_color_from_hex('#4CAF50') if root.current_speed < 60 else get_color_from_hex('#FF9800') if root.current_speed < 80 else get_color_from_hex('#F44336')
+                bold: True
+                
+            Label:
+                text: "km/h"
+                font_size: '14sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_y: None
+                height: '25dp'
+        
+        # Battery Card
+        BoxLayout:
+            orientation: 'vertical'
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex('#2d2d2d')
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [15,]
+                # Battery indicator
+                Color:
+                    rgba: get_color_from_hex('#4CAF50') if root.battery_level > 50 else get_color_from_hex('#FF9800') if root.battery_level > 20 else get_color_from_hex('#F44336')
+                Rectangle:
+                    pos: self.center_x - 20, self.center_y + 20
+                    size: 40 * root.battery_level / 100, 8
+                Color:
+                    rgba: get_color_from_hex('#555555')
+                Rectangle:
+                    pos: self.center_x - 22, self.center_y + 18
+                    size: 44, 12
+            
+            Label:
+                text: "Battery"
+                font_size: '16sp'
+                color: get_color_from_hex('#ffffff')
+                size_hint_y: None
+                height: '25dp'
+                bold: True
+                
+            Label:
+                text: f"{root.battery_level:.1f}"
+                font_size: '32sp'
+                color: get_color_from_hex('#4CAF50') if root.battery_level > 50 else get_color_from_hex('#FF9800') if root.battery_level > 20 else get_color_from_hex('#F44336')
+                bold: True
+                
+            Label:
+                text: "%"
+                font_size: '14sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_y: None
+                height: '25dp'
+
+    # Engine Control Section
+    BoxLayout:
+        size_hint_y: None
+        height: '80dp'
+        spacing: '10dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        Label:
+            text: f"Engine: {root.engine_status}"
+            font_size: '18sp'
+            color: get_color_from_hex('#4CAF50') if root.engine_status == 'ON' else get_color_from_hex('#F44336')
+            bold: True
+            size_hint_x: 0.4
+            
+        Button:
+            text: "START" if root.engine_status == 'OFF' else "STOP"
+            size_hint_x: 0.3
+            background_color: get_color_from_hex('#4CAF50') if root.engine_status == 'OFF' else get_color_from_hex('#F44336')
+            on_press: root.on_start_engine() if root.engine_status == 'OFF' else root.on_stop_engine()
+            
+        Button:
+            text: "EMERGENCY"
+            size_hint_x: 0.3
+            background_color: get_color_from_hex('#FF1744')
+            on_press: root.on_emergency_stop()
+
+    # Gear Section
+    BoxLayout:
+        size_hint_y: None
+        height: '60dp'
+        spacing: '5dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        Label:
+            text: "Gear:"
+            font_size: '16sp'
+            color: get_color_from_hex('#cccccc')
+            size_hint_x: None
+            width: '60dp'
+            
+        Button:
+            text: "P"
+            background_color: get_color_from_hex('#4CAF50') if root.gear_position == 'P' else get_color_from_hex('#555555')
+            on_press: root.on_gear_change('P')
+            
+        Button:
+            text: "R"
+            background_color: get_color_from_hex('#4CAF50') if root.gear_position == 'R' else get_color_from_hex('#555555')
+            on_press: root.on_gear_change('R')
+            
+        Button:
+            text: "N"
+            background_color: get_color_from_hex('#4CAF50') if root.gear_position == 'N' else get_color_from_hex('#555555')
+            on_press: root.on_gear_change('N')
+            
+        Button:
+            text: "D"
+            background_color: get_color_from_hex('#4CAF50') if root.gear_position == 'D' else get_color_from_hex('#555555')
+            on_press: root.on_gear_change('D')
+
+    # Door Controls
+    BoxLayout:
+        size_hint_y: None
+        height: '100dp'
+        orientation: 'vertical'
+        spacing: '5dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        BoxLayout:
+            size_hint_y: None
+            height: '40dp'
+            Label:
+                text: f"Doors: {'LOCKED' if root.doors_locked else 'UNLOCKED'}"
+                font_size: '16sp'
+                color: get_color_from_hex('#F44336') if root.doors_locked else get_color_from_hex('#4CAF50')
+                bold: True
+                
+            Button:
+                text: "UNLOCK" if root.doors_locked else "LOCK"
+                size_hint_x: None
+                width: '100dp'
+                background_color: get_color_from_hex('#4CAF50') if root.doors_locked else get_color_from_hex('#F44336')
+                on_press: root.on_toggle_door_locks()
+        
+        GridLayout:
+            cols: 2
+            spacing: '5dp'
+            
+            Button:
+                text: "Driver Door"
+                background_color: get_color_from_hex('#555555')
+                on_press: root.on_open_door('driver')
+                
+            Button:
+                text: "Passenger Door"
+                background_color: get_color_from_hex('#555555')
+                on_press: root.on_open_door('passenger')
+
+    # Climate Control
+    BoxLayout:
+        size_hint_y: None
+        height: '80dp'
+        spacing: '10dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        Label:
+            text: f"AC: {'ON' if root.ac_running else 'OFF'}"
+            font_size: '16sp'
+            color: get_color_from_hex('#4CAF50') if root.ac_running else get_color_from_hex('#cccccc')
+            size_hint_x: 0.3
+            
+        Button:
+            text: "Toggle AC"
+            size_hint_x: 0.3
+            background_color: get_color_from_hex('#2196F3')
+            on_press: root.on_toggle_ac()
+            
+        Label:
+            text: f"{root.ac_temperature:.0f}°C"
+            font_size: '16sp'
+            color: get_color_from_hex('#cccccc')
+            size_hint_x: 0.2
+            
+        Button:
+            text: "+"
+            size_hint_x: 0.1
+            background_color: get_color_from_hex('#4CAF50')
+            on_press: root.on_temperature_change(root.ac_temperature + 1)
+            
+            Button:
+                text: "-"
+                size_hint_x: 0.1
+                background_color: get_color_from_hex('#F44336')
+                on_press: root.on_temperature_change(root.ac_temperature - 1)
+
+    # Sensor Status Section
+    BoxLayout:
+        size_hint_y: None
+        height: '80dp'
+        spacing: '5dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        # Engine Temperature
+        BoxLayout:
+            orientation: 'vertical'
+            Label:
+                text: "Engine"
+                font_size: '12sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_y: None
+                height: '20dp'
+            Label:
+                text: f"{root.engine_temp:.0f}°C"
+                font_size: '16sp'
+                color: get_color_from_hex('#4CAF50') if root.engine_temp < 100 else get_color_from_hex('#F44336')
+                bold: True
+        
+        # Proximity Sensor
+        BoxLayout:
+            orientation: 'vertical'
+            Label:
+                text: "Front Dist"
+                font_size: '12sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_y: None
+                height: '20dp'
+            Label:
+                text: f"{root.front_distance:.0f}cm" if root.front_distance < 500 else "Clear"
+                font_size: '16sp'
+                color: get_color_from_hex('#F44336') if root.front_distance < 50 else get_color_from_hex('#FF9800') if root.front_distance < 100 else get_color_from_hex('#4CAF50')
+                bold: True
+        
+        # GPS Status
+        BoxLayout:
+            orientation: 'vertical'
+            Label:
+                text: "GPS"
+                font_size: '12sp'
+                color: get_color_from_hex('#cccccc')
+                size_hint_y: None
+                height: '20dp'
+            Label:
+                text: f"±{root.gps_accuracy:.1f}m"
+                font_size: '16sp'
+                color: get_color_from_hex('#4CAF50') if root.gps_accuracy < 10 else get_color_from_hex('#FF9800')
+                bold: True
+        
+        # Auto-Brake Status
+        Button:
+            text: f"Auto-Brake\n{'ON' if root.auto_brake_enabled else 'OFF'}"
+            background_color: get_color_from_hex('#4CAF50') if root.auto_brake_enabled else get_color_from_hex('#F44336')
+            on_press: root.on_toggle_auto_braking()
+
+    # Connectivity Controls
+    BoxLayout:
+        size_hint_y: None
+        height: '60dp'
+        spacing: '10dp'
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex('#2d2d2d')
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [10,]
+        
+        Button:
+            text: f"WiFi\n{'Connected' if root.wifi_connected else 'Connect'}"
+            background_color: get_color_from_hex('#4CAF50') if root.wifi_connected else get_color_from_hex('#2196F3')
+            on_press: root.on_connect_wifi()
+            
+        Button:
+            text: f"Bluetooth\n{'Paired' if root.bluetooth_connected else 'Pair'}"
+            background_color: get_color_from_hex('#4CAF50') if root.bluetooth_connected else get_color_from_hex('#2196F3')
+            on_press: root.on_pair_bluetooth()
+            
+        Label:
+            text: f"Signal: {root.signal_strength}%"
+            font_size: '14sp'
+            color: get_color_from_hex('#4CAF50') if root.signal_strength > 60 else get_color_from_hex('#FF9800') if root.signal_strength > 30 else get_color_from_hex('#F44336')
+            
+        # Collision Warning Indicator
+        Label:
+            text: "⚠️ COLLISION" if root.collision_warning else "✅ SAFE"
+            font_size: '14sp'
+            color: get_color_from_hex('#F44336') if root.collision_warning else get_color_from_hex('#4CAF50')
+            bold: True
